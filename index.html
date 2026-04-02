@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Your Soccer Position</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0a1628;
+      color: #e8f0fe;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a3a5c, #0d2137);
+      border-bottom: 3px solid #2ecc71;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      color: #fff;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      color: #8ab4cc;
+      margin-top: 6px;
+      font-size: 1rem;
+    }
+
+    .soccer-ball {
+      font-size: 2.5rem;
+      display: inline-block;
+      margin-bottom: 8px;
+      animation: spin 8s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    main {
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 0 16px 60px;
+    }
+
+    .card {
+      background: #112240;
+      border: 1px solid #1e3a5f;
+      border-radius: 14px;
+      padding: 32px;
+      margin-bottom: 28px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      color: #2ecc71;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .card p.subtitle {
+      color: #8ab4cc;
+      font-size: 0.88rem;
+      margin-bottom: 22px;
+    }
+
+    .skill-row {
+      margin-bottom: 22px;
+    }
+
+    .skill-row label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .skill-row label span.val {
+      background: #2ecc71;
+      color: #0a1628;
+      font-weight: 700;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      min-width: 28px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #1e3a5f;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #2ecc71;
+      cursor: pointer;
+      border: 2px solid #0a1628;
+      box-shadow: 0 0 6px #2ecc71aa;
+    }
+
+    .style-section label {
+      display: block;
+      margin-bottom: 10px;
+      cursor: pointer;
+      font-size: 0.93rem;
+    }
+
+    .style-section input[type="radio"] {
+      accent-color: #2ecc71;
+      margin-right: 8px;
+    }
+
+    .checkbox-group label {
+      display: block;
+      margin-bottom: 10px;
+      cursor: pointer;
+      font-size: 0.93rem;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      accent-color: #2ecc71;
+      margin-right: 8px;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0d1e33;
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      color: #e8f0fe;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .name-input:focus {
+      border-color: #2ecc71;
+    }
+
+    button#findBtn {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      color: #0a1628;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 18px #2ecc7155;
+    }
+
+    button#findBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px #2ecc7188;
+    }
+
+    button#findBtn:active {
+      transform: translateY(0);
+    }
+
+    #result {
+      display: none;
+      background: #112240;
+      border: 2px solid #2ecc71;
+      border-radius: 14px;
+      padding: 36px;
+      text-align: center;
+      margin-top: 28px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    #result .position-icon {
+      font-size: 4rem;
+      margin-bottom: 12px;
+    }
+
+    #result h2 {
+      font-size: 0.85rem;
+      color: #8ab4cc;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+
+    #result .position-name {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #2ecc71;
+      margin-bottom: 10px;
+    }
+
+    #result .description {
+      font-size: 0.97rem;
+      color: #c0d8ee;
+      line-height: 1.65;
+      max-width: 520px;
+      margin: 0 auto 24px;
+    }
+
+    .scores-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .score-item {
+      background: #0d1e33;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .score-item .pos-label {
+      font-size: 0.75rem;
+      color: #8ab4cc;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .score-bar-wrap {
+      background: #1e3a5f;
+      border-radius: 3px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .score-bar {
+      height: 100%;
+      border-radius: 3px;
+      background: #2ecc71;
+      transition: width 0.8s ease;
+    }
+
+    .score-pct {
+      font-size: 0.78rem;
+      color: #2ecc71;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    button#resetBtn {
+      margin-top: 28px;
+      padding: 12px 32px;
+      background: transparent;
+      border: 1px solid #2ecc71;
+      color: #2ecc71;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button#resetBtn:hover {
+      background: #2ecc7122;
+    }
+
+    .pitch-diagram {
+      margin: 20px auto 0;
+      max-width: 240px;
+    }
+
+    footer {
+      text-align: center;
+      color: #3a5a78;
+      font-size: 0.8rem;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="soccer-ball">&#9917;</div>
+  <h1>Find Your Soccer Position</h1>
+  <p>Rate your skills and we'll tell you where you belong on the pitch.</p>
+</header>
+
+<main>
+
+  <!-- Name -->
+  <div class="card">
+    <h2>Your Name</h2>
+    <p class="subtitle">Optional — we'll personalize your result.</p>
+    <input class="name-input" type="text" id="playerName" placeholder="e.g. Ryan" maxlength="40" />
+  </div>
+
+  <!-- Physical Skills -->
+  <div class="card">
+    <h2>Physical Attributes</h2>
+    <p class="subtitle">Rate yourself from 1 (low) to 10 (elite).</p>
+
+    <div class="skill-row">
+      <label>Speed / Pace <span class="val" id="speedVal">5</span></label>
+      <input type="range" min="1" max="10" value="5" id="speed" oninput="document.getElementById('speedVal').textContent=this.value" />
+    </div>
+    <div class="skill-row">
+      <label>Stamina / Endurance <span class="val" id="staminaVal">5</span></label>
+      <input type="range" min="1" max="10" value="5" id="stamina" oninput="document.getElementById('staminaVal').textContent=this.value" />
+    </div>
+    <div class="skill-row">
+      <label>Physical Strength / Heading <span class="val" id="strengthVal">5</span></label>
+      <input type="range" min="1" max="10" value="5" id="strength" oninput="document.getElementById('strengthVal').textContent=this.value" />
+    </div>
+    <div class="skill-row">
+      <label>Reflexes / Reaction Time <span class="val" id="reflexesVal">5</span></label>
+      <input type="range" min="1" max="10" value="5" id="reflexes" oninput="document.getElementById('reflexesVal').textContent=this.value" />
+    </div>
+  </div>
+
+  <!-- Technical Skills -->
+  <div class="card">
+    <h2>Technical Skills</h2>
+    <p class="subtitle">Be honest — the better the match, the better the suggestion.</p>
+
+    <div class="skill-row">
+      <label>Shooting / Finishing <span class="val" id="shootingVal">5</span></label>
+      <input type="range" min="1" max="10" value="5" id="shooting" oninput="document.getElementById('shootingVal').textContent=this.value" />
+    </div>
+    <div class="skill-row">
+      <label>Passing / Vision <span class="val" id="passingVal">5</span></label>
+      <input type="range" min="1" max="10" value="5" id="passing" oninput="document.getElementById('passingVal').textContent=this.value" />
+    </div>
+    <div class="skill-row">
+      <label>Dribbling / Ball Control <span class="val" id="dribblingVal">5</span></label>
+      <input type="range" min="1" max="10" value="5" id="dribbling" oninput="document.getElementById('dribblingVal').textContent=this.value" />
+    </div>
+    <div class="skill-row">
+      <label>Defending / Tackling <span class="val" id="defendingVal">5</span></label>
+      <input type="range" min="1" max="10" value="5" id="defending" oninput="document.getElementById('defendingVal').textContent=this.value" />
+    </div>
+    <div class="skill-row">
+      <label>Creativity / Playmaking <span class="val" id="creativityVal">5</span></label>
+      <input type="range" min="1" max="10" value="5" id="creativity" oninput="document.getElementById('creativityVal').textContent=this.value" />
+    </div>
+    <div class="skill-row">
+      <label>Leadership / Communication <span class="val" id="leadershipVal">5</span></label>
+      <input type="range" min="1" max="10" value="5" id="leadership" oninput="document.getElementById('leadershipVal').textContent=this.value" />
+    </div>
+  </div>
+
+  <!-- Play Style -->
+  <div class="card style-section">
+    <h2>Play Style</h2>
+    <p class="subtitle">How would you describe your natural style on the pitch?</p>
+    <label><input type="radio" name="style" value="attack" /> I love attacking and scoring goals</label>
+    <label><input type="radio" name="style" value="creative" /> I'm the playmaker — assists and through balls</label>
+    <label><input type="radio" name="style" value="box-to-box" /> I run everywhere and do a bit of everything</label>
+    <label><input type="radio" name="style" value="defensive" /> I prefer breaking up play and defending</label>
+    <label><input type="radio" name="style" value="wing" /> I hug the touchline, dribble, and cross</label>
+    <label><input type="radio" name="style" value="keeper" /> I want to be the last line of defense in goal</label>
+  </div>
+
+  <!-- Preferences -->
+  <div class="card checkbox-group">
+    <h2>Preferences</h2>
+    <p class="subtitle">Check everything that applies to you.</p>
+    <label><input type="checkbox" id="prefGoal" /> I enjoy saving shots and organizing the defense</label>
+    <label><input type="checkbox" id="prefPressure" /> I'm comfortable with the ball under pressure</label>
+    <label><input type="checkbox" id="prefLong" /> I enjoy making long runs up and down the pitch</label>
+    <label><input type="checkbox" id="prefSet" /> I'm good at set pieces (corners, free kicks)</label>
+    <label><input type="checkbox" id="prefTackle" /> I love winning the ball back with tackles</label>
+    <label><input type="checkbox" id="prefFinish" /> I always want to be the one to score</label>
+  </div>
+
+  <button id="findBtn" onclick="findPosition()">Find My Position &#9917;</button>
+
+  <!-- Result -->
+  <div id="result">
+    <div class="position-icon" id="posIcon"></div>
+    <h2 id="resultGreeting"></h2>
+    <div class="position-name" id="posName"></div>
+    <p class="description" id="posDesc"></p>
+    <div class="scores-grid" id="scoresGrid"></div>
+    <button id="resetBtn" onclick="resetForm()">Try Again</button>
+  </div>
+
+</main>
+
+<footer>Built for free with GitHub Pages &mdash; Find Your Soccer Position</footer>
+
+<script>
+  const positions = {
+    goalkeeper: {
+      name: "Goalkeeper",
+      icon: "🧤",
+      desc: (n) => `${n}, you were born to guard the net. Your reflexes, leadership, and shot-stopping instincts make you the anchor of any team. The goal is yours to protect.`,
+      weights: { reflexes:3, defending:2, strength:2, leadership:2, speed:0.5, stamina:1, shooting:0.3, passing:1, dribbling:0.3, creativity:0.5 }
+    },
+    centreback: {
+      name: "Centre-Back",
+      icon: "🛡️",
+      desc: (n) => `${n}, you're a rock at the back. Your strength, defending, and aerial ability make you a commanding presence that strikers dread facing.`,
+      weights: { defending:3, strength:3, leadership:2, reflexes:1, passing:1.5, stamina:1.5, speed:1, shooting:0.5, dribbling:0.5, creativity:0.5 }
+    },
+    fullback: {
+      name: "Full-Back / Wing-Back",
+      icon: "⚡",
+      desc: (n) => `${n}, you've got the engine of a midfielder and the instincts of a defender. You cover ground relentlessly, defend when needed, and join attacks with precision.`,
+      weights: { speed:2.5, stamina:2.5, defending:2, passing:1.5, dribbling:1.5, strength:1, creativity:1, reflexes:0.5, shooting:1, leadership:1 }
+    },
+    cdm: {
+      name: "Defensive Midfielder (CDM)",
+      icon: "🔒",
+      desc: (n) => `${n}, you're the engine room's enforcer. You win balls, recycle possession, and shield the defense — the unsung hero every team needs.`,
+      weights: { defending:3, stamina:3, passing:2, strength:2, leadership:1.5, creativity:1, speed:1, reflexes:0.5, dribbling:0.5, shooting:0.5 }
+    },
+    cm: {
+      name: "Central Midfielder (CM)",
+      icon: "🎯",
+      desc: (n) => `${n}, the midfield is your kingdom. You dictate the tempo, connect defense to attack, and your stamina lets you influence every part of the game.`,
+      weights: { passing:3, stamina:3, creativity:2, defending:1.5, dribbling:1.5, leadership:1.5, speed:1, strength:1, shooting:1, reflexes:0.5 }
+    },
+    cam: {
+      name: "Attacking Midfielder (CAM)",
+      icon: "✨",
+      desc: (n) => `${n}, you're the creator — the player who unlocks defenses with vision and flair. Your passing and creativity are your weapons; the assist sheet is your legacy.`,
+      weights: { creativity:3, passing:3, dribbling:2.5, shooting:2, speed:1.5, stamina:1.5, strength:0.5, defending:0.5, leadership:1, reflexes:0.5 }
+    },
+    winger: {
+      name: "Winger",
+      icon: "🌪️",
+      desc: (n) => `${n}, the touchline is your runway. You're electric with the ball, leaving defenders in the dust before delivering a dangerous cross or cutting in to shoot.`,
+      weights: { speed:3.5, dribbling:3, stamina:2, shooting:1.5, creativity:1.5, passing:1, strength:0.5, defending:0.3, reflexes:0.3, leadership:0.5 }
+    },
+    striker: {
+      name: "Striker / Forward",
+      icon: "⚽",
+      desc: (n) => `${n}, the penalty box is your office. You live for goals — your finishing, movement, and predatory instinct make you every goalkeeper's nightmare.`,
+      weights: { shooting:3.5, speed:2.5, strength:2, dribbling:1.5, creativity:1.5, stamina:1.5, passing:0.5, defending:0.2, reflexes:0.3, leadership:0.5 }
+    }
+  };
+
+  function getSlider(id) { return parseInt(document.getElementById(id).value); }
+
+  function findPosition() {
+    const skills = {
+      speed:      getSlider('speed'),
+      stamina:    getSlider('stamina'),
+      strength:   getSlider('strength'),
+      reflexes:   getSlider('reflexes'),
+      shooting:   getSlider('shooting'),
+      passing:    getSlider('passing'),
+      dribbling:  getSlider('dribbling'),
+      defending:  getSlider('defending'),
+      creativity: getSlider('creativity'),
+      leadership: getSlider('leadership'),
+    };
+
+    const style = document.querySelector('input[name="style"]:checked')?.value || null;
+    const prefGoal   = document.getElementById('prefGoal').checked;
+    const prefLong   = document.getElementById('prefLong').checked;
+    const prefTackle = document.getElementById('prefTackle').checked;
+    const prefFinish = document.getElementById('prefFinish').checked;
+
+    const scores = {};
+    for (const [posKey, pos] of Object.entries(positions)) {
+      let score = 0;
+      let weightSum = 0;
+      for (const [skill, w] of Object.entries(pos.weights)) {
+        score += skills[skill] * w;
+        weightSum += w;
+      }
+      scores[posKey] = score / weightSum;
+    }
+
+    // Style bonuses
+    const bonuses = { goalkeeper:0, centreback:0, fullback:0, cdm:0, cm:0, cam:0, winger:0, striker:0 };
+    if (style === 'keeper')     bonuses.goalkeeper += 2;
+    if (style === 'attack')     bonuses.striker    += 1.5;
+    if (style === 'creative')   bonuses.cam        += 1.5;
+    if (style === 'wing')       bonuses.winger     += 1.5;
+    if (style === 'defensive') { bonuses.centreback += 1; bonuses.cdm += 1; }
+    if (style === 'box-to-box') { bonuses.cm += 1.5; bonuses.fullback += 0.5; }
+
+    if (prefGoal)   bonuses.goalkeeper += 1;
+    if (prefLong)   { bonuses.fullback += 0.5; bonuses.cm += 0.5; }
+    if (prefTackle) { bonuses.cdm += 0.5; bonuses.centreback += 0.5; }
+    if (prefFinish) bonuses.striker += 1;
+
+    for (const k of Object.keys(scores)) scores[k] += bonuses[k];
+
+    const best = Object.entries(scores).sort((a,b) => b[1]-a[1])[0][0];
+    const maxScore = Math.max(...Object.values(scores));
+
+    const playerName = document.getElementById('playerName').value.trim() || "Player";
+    const pos = positions[best];
+
+    document.getElementById('posIcon').textContent = pos.icon;
+    document.getElementById('resultGreeting').textContent = `Your best position is`;
+    document.getElementById('posName').textContent = pos.name;
+    document.getElementById('posDesc').textContent = pos.desc(playerName);
+
+    // Score bars
+    const grid = document.getElementById('scoresGrid');
+    grid.innerHTML = '';
+    const sorted = Object.entries(scores).sort((a,b) => b[1]-a[1]);
+    for (const [key, val] of sorted) {
+      const pct = Math.round((val / maxScore) * 100);
+      const div = document.createElement('div');
+      div.className = 'score-item';
+      div.innerHTML = `
+        <div class="pos-label">${positions[key].name}</div>
+        <div class="score-bar-wrap"><div class="score-bar" style="width:${pct}%"></div></div>
+        <div class="score-pct">${pct}%</div>
+      `;
+      grid.appendChild(div);
+    }
+
+    const result = document.getElementById('result');
+    result.style.display = 'block';
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function resetForm() {
+    document.getElementById('result').style.display = 'none';
+    document.querySelectorAll('input[type="range"]').forEach(r => {
+      r.value = 5;
+      r.dispatchEvent(new Event('input'));
+    });
+    document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(i => i.checked = false);
+    document.getElementById('playerName').value = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
